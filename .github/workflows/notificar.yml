@@ -1,0 +1,27 @@
+name: Notificar Nueva Versión
+
+# El disparador: Solo cuando se sube un tag que empieza con "v"
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Descargar el código en el servidor de GitHub
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      # 2. Reemplazar la versión en el HTML
+      - name: Actualizar versión en HTML
+        run: |
+          echo "Insertando la versión ${{ github.ref_name }}..."
+          sed -i "s/ID_DE_VERSION/${{ github.ref_name }}/g" index.html
+
+      # 3. Simular la notificación
+      - name: Notificar a Slack/Discord
+        run: |
+          echo "🚀 ¡Éxito! La versión ${{ github.ref_name }} ya está lista."
+          echo "El autor del cambio fue: ${{ github.actor }}"
